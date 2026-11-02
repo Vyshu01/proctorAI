@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <linearGradient id="innerGlow" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#1E40AF" stop-opacity="0.6" />
+    </linearGradient>
+  </defs>
+  <!-- Main Shield -->
+  <path d="M32 4L8 14V30C8 44.5 18.2 56.4 32 60C45.8 56.4 56 44.5 56 30V14L32 4Z" fill="url(#shieldGrad)" />
+  <path d="M32 8L12 16.5V30C12 42 20.5 52 32 55.5C43.5 52 52 42 52 30V16.5L32 8Z" fill="url(#innerGlow)" />
+  <!-- Central AI Eye & Iris -->
+  <path d="M19 32C22.5 25 41.5 25 45 32C41.5 39 22.5 39 19 32Z" fill="white" />
+  <circle cx="32" cy="32" r="6" fill="#1D4ED8" />
+  <circle cx="34" cy="30" r="2" fill="#93C5FD" />
+  <circle cx="32" cy="32" r="9" stroke="white" stroke-width="1.5" stroke-opacity="0.6" fill="none" />
+</svg>

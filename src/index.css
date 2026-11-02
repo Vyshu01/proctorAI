@@ -1,0 +1,210 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 20% 98%;
+    --foreground: 222 47% 11%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 211 100% 40%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 160 84% 39%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 211 100% 40%;
+
+    --radius: 0.75rem;
+
+    /* Custom colors for the proctoring system */
+    --proctor-blue: 211 100% 40%;
+    --proctor-blue-light: 211 100% 95%;
+    --proctor-green: 160 84% 39%;
+    --proctor-green-light: 160 84% 95%;
+    --proctor-dark: 222 47% 11%;
+    --proctor-gray: 215 16% 47%;
+    --proctor-light-gray: 210 20% 98%;
+    --proctor-card-bg: 210 40% 98%;
+
+    --sidebar-background: 0 0% 98%;
+    --sidebar-foreground: 240 5.3% 26.1%;
+    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 240 4.8% 95.9%;
+    --sidebar-accent-foreground: 240 5.9% 10%;
+    --sidebar-border: 220 13% 91%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+
+  .dark {
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 47% 15%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222 47% 15%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 211 100% 50%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    --accent: 160 84% 39%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 33% 17%;
+    --input: 217 33% 17%;
+    --ring: 212 27% 84%;
+
+    --proctor-blue: 211 100% 50%;
+    --proctor-blue-light: 211 100% 20%;
+    --proctor-green: 160 84% 45%;
+    --proctor-green-light: 160 84% 15%;
+    --proctor-dark: 210 40% 98%;
+    --proctor-gray: 215 20% 65%;
+    --proctor-light-gray: 222 47% 15%;
+    --proctor-card-bg: 217 33% 17%;
+
+    --sidebar-background: 240 5.9% 10%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 3.7% 15.9%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 240 3.7% 15.9%;
+    --sidebar-ring: 217.2 91.2% 59.8%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', sans-serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-all duration-200 rounded-full px-8 py-3 font-semibold inline-flex items-center gap-2;
+  }
+
+  .btn-outline {
+    @apply border-2 border-primary text-primary hover:bg-primary/5 transition-all duration-200 rounded-full px-8 py-3 font-semibold;
+  }
+
+  .card-monitoring {
+    @apply bg-card rounded-2xl shadow-lg border border-border p-6;
+  }
+
+  .status-badge {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-medium;
+  }
+
+  .status-active {
+    @apply bg-proctor-green-light text-accent;
+  }
+
+  .feature-card {
+    @apply bg-card rounded-xl p-4 text-center border border-border hover:shadow-md transition-shadow duration-200;
+  }
+
+  .nav-link {
+    @apply text-muted-foreground hover:text-foreground transition-colors duration-200 font-medium;
+  }
+
+  .nav-link-active {
+    @apply text-foreground font-semibold;
+  }
+}
+
+@layer utilities {
+  .bg-proctor-blue {
+    background-color: hsl(var(--proctor-blue));
+  }
+  
+  .bg-proctor-blue-light {
+    background-color: hsl(var(--proctor-blue-light));
+  }
+  
+  .bg-proctor-green {
+    background-color: hsl(var(--proctor-green));
+  }
+  
+  .bg-proctor-green-light {
+    background-color: hsl(var(--proctor-green-light));
+  }
+  
+  .bg-proctor-light-gray {
+    background-color: hsl(var(--proctor-light-gray));
+  }
+  
+  .bg-proctor-card-bg {
+    background-color: hsl(var(--proctor-card-bg));
+  }
+  
+  .text-proctor-blue {
+    color: hsl(var(--proctor-blue));
+  }
+  
+  .text-proctor-green {
+    color: hsl(var(--proctor-green));
+  }
+  
+  .text-proctor-dark {
+    color: hsl(var(--proctor-dark));
+  }
+  
+  .text-proctor-gray {
+    color: hsl(var(--proctor-gray));
+  }
+  
+  .border-proctor-blue {
+    border-color: hsl(var(--proctor-blue));
+  }
+
+  /* Animation fill forwards utility */
+  .fill-forwards {
+    animation-fill-mode: forwards;
+  }
+}

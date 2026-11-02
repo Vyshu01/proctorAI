@@ -1,0 +1,157 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id         String         @id @default(uuid())
+  email      String         @unique
+  password   String
+  name       String
+  role       String         @default("student") // "student" | "admin"
+  isVerified    Boolean        @default(false) // email OTP
+  phone         String?        @unique
+  phoneVerified Boolean        @default(false)
+  // FEATURE 9: registered identity / ID photo used for exam-start face match
+  photoUrl   String?
+  passwordChangedAt DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+  attempts   ExamAttempt[]
+  violations ViolationLog[]
+  resetTokens PasswordResetToken[]
+
+  @@map("users")
+}
+
+model EmailOtp {
+  id        String   @id @default(uuid())
+  email     String
+  channel   String   @default("email") // "email" | "phone"
+  purpose   String   @default("verify")
+  // Hash only. The plaintext code is never stored.
+  otpHash   String   @default("")
+  otp       String   @default("")
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  verified  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([email, channel])
+  @@map("email_otps")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model Exam {
+  id              String        @id @default(uuid())
+  title           String
+  subject         String        // "Programming", "Networking", "Operating Systems", "Other Computer Science"
+  category        String        @default("programming") // "programming" | "networking" | "os" | "other_cs"
+  description     String?
+  durationMinutes Int           @default(45)
+  totalQuestions  Int           @default(10) // Questions presented per randomized test
+  poolSize        Int           @default(150) // Total questions in pool
+  isActive        Boolean       @default(true)
+  // Kept so older rows still load. The app no longer asks for or enforces an attempt date.
+  startsAt        DateTime?
+  endsAt          DateTime?
+  // FEATURE 3: admin who created this exam from the question builder
+  createdBy       String?
+  createdAt       DateTime      @default(now())
+  questions       Question[]
+  attempts        ExamAttempt[]
+
+  @@map("exams")
+}
+
+model Question {
+  id            String   @id @default(uuid())
+  examId        String
+  exam          Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  subject       String   @default("Programming")
+  topic         String?  // e.g., "Data Structures", "TCP/IP", "Deadlocks", "DBMS"
+  question      String
+  options       String[]
+  correctAnswer Int
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  @@map("questions")
+}
+
+model ExamAttempt {
+  id                String         @id @default(uuid())
+  userId            String
+  user              User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  examId            String
+  exam              Exam           @relation(fields: [examId], references: [id], onDelete: Cascade)
+  questionIds       String[]       // Array of Question IDs randomly selected for this attempt
+  status            String         @default("in-progress") // "in-progress" | "completed" | "failed"
+  score             Int?
+  correctAnswers    Int?
+  totalQuestions    Int?
+  terminationReason String?
+  // FEATURE 9: identity check result recorded when the attempt starts
+  identityVerified  Boolean        @default(false)
+  identityScore     Float?
+  startedAt         DateTime       @default(now())
+  completedAt       DateTime?
+  violations        ViolationLog[]
+
+  @@map("exam_attempts")
+}
+
+model ViolationLog {
+  id        String      @id @default(uuid())
+  attemptId String
+  attempt   ExamAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String      // "eye" | "voice" | "right-click" | "tab-switch"
+  message   String
+  timestamp DateTime    @default(now())
+  // FEATURE 6: optional webcam snapshot attached to this violation
+  evidence  ViolationEvidence?
+
+  @@map("violation_logs")
+}
+
+// FEATURE 6: proctoring evidence stored as a file URL (disk / S3), not a DB blob
+model ViolationEvidence {
+  id          String       @id @default(uuid())
+  violationId String       @unique
+  violation   ViolationLog @relation(fields: [violationId], references: [id], onDelete: Cascade)
+  mediaUrl    String
+  capturedAt  DateTime     @default(now())
+
+  @@map("violation_evidence")
+}
+
+model ProctorSettings {
+  id                  String   @id @default("default")
+  eyeDetection        Boolean  @default(true)
+  voiceDetection      Boolean  @default(true)
+  rightClickDetection Boolean  @default(true)
+  tabSwitchDetection  Boolean  @default(true)
+  deviceDetection     Boolean  @default(true)
+  maxViolations       Int      @default(3)
+  updatedAt           DateTime @updatedAt
+
+  @@map("proctor_settings")
+}

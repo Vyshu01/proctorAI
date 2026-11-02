@@ -1,0 +1,20 @@
+[
+  {
+    "question": "What does SQL stand for?",
+    "options": ["Structured Query Language", "Simple Query List", "Server Queue Logic", "None of these"],
+    "correctAnswer": 0,
+    "topic": "DBMS"
+  },
+  {
+    "question": "Which HTTP status code means Not Found?",
+    "options": ["200", "301", "404", "500"],
+    "correctAnswer": 2,
+    "topic": "Networking"
+  },
+  {
+    "question": "What is the time complexity of binary search on a sorted array?",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+    "correctAnswer": 1,
+    "topic": "Algorithms"
+  }
+]

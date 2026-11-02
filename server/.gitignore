@@ -1,0 +1,8 @@
+node_modules
+dist
+.env
+.env.*
+*.log
+# FEATURE 6 / 9: uploaded identity photos and violation snapshots
+uploads/*
+!uploads/.gitkeep
