@@ -32,28 +32,43 @@ export function deliveryAvailable(channel: OtpChannel): boolean {
   return channel === "email" ? smtpConfigured() : twilioConfigured() || fast2SmsConfigured();
 }
 
-async function sendEmail(to: string, code: string): Promise<void> {
+function mailTransport() {
   const port = Number(process.env.SMTP_PORT || 587);
-  const transporter = nodemailer.createTransport({
+  // Local antivirus and campus proxies often replace Gmail's certificate.
+  // Keep strict verification in production unless this flag is explicitly false.
+  const relaxTls =
+    process.env.SMTP_TLS_REJECT_UNAUTHORIZED === "false" ||
+    (process.env.SMTP_TLS_REJECT_UNAUTHORIZED !== "true" && process.env.NODE_ENV !== "production");
+  return nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port,
     secure: port === 465,
     auth: process.env.SMTP_USER
       ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS || "" }
       : undefined,
+    tls: relaxTls ? { rejectUnauthorized: false } : undefined,
   });
+}
 
-  await transporter.sendMail({
+function explainMailError(error: { response?: string; message?: string }): Error {
+  const detail = `${error.response || ""} ${error.message || ""}`;
+  if (/535|BadCredentials|Username and Password not accepted/i.test(detail)) {
+    return new Error("Email was not sent. Gmail rejected the password in server/.env. Use a Google App Password, not your normal Gmail password.");
+  }
+  if (/self-signed|unable to verify|certificate/i.test(detail)) {
+    return new Error("Email could not be sent because this network replaced Gmail's security certificate. Restart the backend, or turn off HTTPS scanning in your antivirus.");
+  }
+  return error instanceof Error ? error : new Error("Email was not sent.");
+}
+
+async function sendEmail(to: string, code: string): Promise<void> {
+  await mailTransport().sendMail({
     from: mailFrom(),
     to,
     subject: "Your ProctorAI verification code",
     text: `Your ProctorAI email verification code is ${code}. It expires in 10 minutes. If you did not create an account, ignore this message.`,
   }).catch((error: { response?: string; message?: string }) => {
-    const detail = `${error.response || ""} ${error.message || ""}`;
-    if (/535|BadCredentials|Username and Password not accepted/i.test(detail)) {
-      throw new Error("Email was not sent. Gmail rejected the password in server/.env. Use a Google App Password, not your normal Gmail password.");
-    }
-    throw error;
+    throw explainMailError(error);
   });
 }
 
@@ -61,20 +76,13 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
   if (!smtpConfigured()) {
     throw new Error("Email delivery is not configured. Add SMTP settings in server/.env before password reset can send a link.");
   }
-  const port = Number(process.env.SMTP_PORT || 587);
-  const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port,
-    secure: port === 465,
-    auth: process.env.SMTP_USER
-      ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS || "" }
-      : undefined,
-  });
-  await transporter.sendMail({
+  await mailTransport().sendMail({
     from: mailFrom(),
     to,
     subject: "Reset your ProctorAI password",
     text: `A password reset was requested for your ProctorAI account. Open this link within 30 minutes:\n\n${resetUrl}\n\nIf you did not request this, ignore this email. Your password will stay the same.`,
+  }).catch((error: { response?: string; message?: string }) => {
+    throw explainMailError(error);
   });
 }
 
