@@ -27,11 +27,36 @@ export function nextIstMidnight(date: Date): Date {
   return new Date(Date.UTC(year, month - 1, day + 1) - IST_OFFSET_MS);
 }
 
+const IST_ZONE = "Asia/Kolkata";
+
 export function formatIst(date: Date): string {
   return new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
+    timeZone: IST_ZONE,
     dateStyle: "medium",
     timeStyle: "short",
+  }).format(date);
+}
+
+// Clock time shown in the student and admin portals. 08:00 IST stays 8:00 am, not 02:30 UTC.
+export function formatIstDateTime(date: Date): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST_ZONE,
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(date);
+}
+
+export function formatIstDate(date: Date): string {
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone: IST_ZONE,
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
   }).format(date);
 }
 

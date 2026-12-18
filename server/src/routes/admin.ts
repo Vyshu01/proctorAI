@@ -4,21 +4,9 @@ import { authenticateToken, requireAdmin, AuthenticatedRequest } from "../middle
 import fs from "fs";
 import path from "path";
 import { UPLOAD_ROOT } from "../utils/uploads.js";
+import { formatIstDate, formatIstDateTime } from "../utils/attemptRules.js";
 
 const router = Router();
-
-function formatIst12h(date: Date): string {
-  return new Intl.DateTimeFormat("en-IN", {
-    timeZone: "Asia/Kolkata",
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  }).format(date);
-}
 
 // Apply auth + admin guard to all admin routes
 router.use(authenticateToken, requireAdmin);
@@ -56,10 +44,10 @@ router.get("/overview", async (_req: AuthenticatedRequest, res: Response): Promi
       studentEmail: v.user.email,
       type: v.type,
       message: v.message,
-      timestamp: formatIst12h(v.timestamp),
+      timestamp: formatIstDateTime(v.timestamp),
       examStatus: v.attempt.status.toUpperCase(),
       evidenceUrl: v.evidence?.mediaUrl,
-      capturedAt: v.evidence?.capturedAt ? formatIst12h(v.evidence.capturedAt) : undefined,
+      capturedAt: v.evidence?.capturedAt ? formatIstDateTime(v.evidence.capturedAt) : undefined,
     }));
 
     res.json({
@@ -141,16 +129,16 @@ router.get("/students", async (_req: AuthenticatedRequest, res: Response): Promi
         correctAnswers: a.correctAnswers ?? undefined,
         totalQuestions: a.totalQuestions ?? undefined,
         terminationReason: a.terminationReason ?? undefined,
-        startedAt: a.startedAt.toISOString().replace("T", " ").substring(0, 19),
-        completedAt: a.completedAt ? a.completedAt.toISOString().replace("T", " ").substring(0, 19) : undefined,
+        startedAt: formatIstDateTime(a.startedAt),
+        completedAt: a.completedAt ? formatIstDateTime(a.completedAt) : undefined,
         violationsCount: a.violations.length,
         violations: a.violations.map((v) => ({
           id: v.id,
           type: v.type,
           message: v.message,
-          timestamp: formatIst12h(v.timestamp),
+          timestamp: formatIstDateTime(v.timestamp),
           evidenceUrl: v.evidence?.mediaUrl, // FEATURE 6
-          capturedAt: v.evidence?.capturedAt ? formatIst12h(v.evidence.capturedAt) : undefined,
+          capturedAt: v.evidence?.capturedAt ? formatIstDateTime(v.evidence.capturedAt) : undefined,
         })),
       }));
 
@@ -158,7 +146,7 @@ router.get("/students", async (_req: AuthenticatedRequest, res: Response): Promi
         id: student.id,
         name: student.name,
         email: student.email,
-        createdAt: student.createdAt.toISOString().replace("T", " ").substring(0, 10),
+        createdAt: formatIstDate(student.createdAt),
         examStatus,
         latestScore,
         averageScore,
@@ -198,10 +186,10 @@ router.get("/violations", async (_req: AuthenticatedRequest, res: Response): Pro
       studentEmail: v.user.email,
       type: v.type,
       message: v.message,
-      timestamp: formatIst12h(v.timestamp),
+      timestamp: formatIstDateTime(v.timestamp),
       examStatus: v.attempt.status.toUpperCase(),
       evidenceUrl: v.evidence?.mediaUrl,
-      capturedAt: v.evidence?.capturedAt ? formatIst12h(v.evidence.capturedAt) : undefined,
+      capturedAt: v.evidence?.capturedAt ? formatIstDateTime(v.evidence.capturedAt) : undefined,
     }));
 
     res.json({ violations: formatted });

@@ -1,7 +1,7 @@
 import { Router, Response } from "express";
 import { prisma } from "../prisma.js";
 import { authenticateToken, AuthenticatedRequest } from "../middleware/auth.js";
-import { attemptGate, hasOngoingAttempt, type AttemptSnapshot } from "../utils/attemptRules.js";
+import { attemptGate, formatIstDateTime, hasOngoingAttempt, type AttemptSnapshot } from "../utils/attemptRules.js";
 // FEATURE 6: optional webcam snapshot on each violation
 import { upload, publicUploadUrl } from "../utils/uploads.js";
 
@@ -167,14 +167,14 @@ router.get("/my-history", authenticateToken, async (req: AuthenticatedRequest, r
       correctAnswers: a.correctAnswers ?? undefined,
       totalQuestions: a.totalQuestions ?? undefined,
       terminationReason: a.terminationReason ?? undefined,
-      startedAt: a.startedAt.toISOString().replace("T", " ").substring(0, 19),
-      completedAt: a.completedAt ? a.completedAt.toISOString().replace("T", " ").substring(0, 19) : undefined,
+      startedAt: formatIstDateTime(a.startedAt),
+      completedAt: a.completedAt ? formatIstDateTime(a.completedAt) : undefined,
       violationsCount: a.violations.length,
       violations: a.violations.map((v) => ({
         id: v.id,
         type: v.type,
         message: v.message,
-        timestamp: v.timestamp.toISOString().replace("T", " ").substring(0, 19),
+        timestamp: formatIstDateTime(v.timestamp),
       })),
     }));
 

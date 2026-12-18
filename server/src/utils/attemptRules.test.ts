@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { attemptGate, istDateKey, nextIstMidnight, type AttemptSnapshot } from "./attemptRules.js";
+import { attemptGate, formatIstDateTime, istDateKey, nextIstMidnight, type AttemptSnapshot } from "./attemptRules.js";
 
 function at(iso: string): Date {
   return new Date(iso);
@@ -8,6 +8,12 @@ function at(iso: string): Date {
 
 describe("TC-ATTEMPT: once a day and 48-hour violation lock", () => {
   const now = at("2026-11-01T14:00:00.000Z"); // 19:30 IST
+
+  it("shows 8:00 am IST for an attempt that started at 02:30 UTC", () => {
+    const shown = formatIstDateTime(at("2026-12-19T02:30:00.000Z"));
+    assert.match(shown, /8:00:00\s?am/i);
+    assert.doesNotMatch(shown, /02:30|UTC|GMT|CST/i);
+  });
 
   it("uses the India calendar day", () => {
     assert.equal(istDateKey(at("2026-11-01T18:29:00.000Z")), "2026-11-01");
